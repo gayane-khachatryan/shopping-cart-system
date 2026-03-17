@@ -1,0 +1,1028 @@
+<!doctype html>
+<html lang="hy">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Shop + Cart + Checkout Modal + Order History</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --panel:#121a2b;
+      --panel-2:#0f1727;
+      --card:#162033;
+      --line:rgba(255,255,255,.08);
+      --text:#ecf2ff;
+      --muted:#9fb0d0;
+      --primary:#5eead4;
+      --primary-2:#60a5fa;
+      --success:#34d399;
+      --warning:#fbbf24;
+      --danger:#fb7185;
+      --shadow:0 18px 50px rgba(0,0,0,.35);
+      --radius:22px;
+      --radius-sm:16px;
+    }
+
+    *{ box-sizing:border-box; }
+    html{ scroll-behavior:smooth; }
+    body{
+      margin:0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background:
+              radial-gradient(900px 500px at 10% 0%, rgba(94,234,212,.08), transparent 60%),
+              radial-gradient(900px 500px at 100% 0%, rgba(96,165,250,.10), transparent 60%),
+              var(--bg);
+      color:var(--text);
+    }
+
+    .container{
+      max-width:1400px;
+      margin:0 auto;
+      padding:20px;
+    }
+
+    .hero{
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:18px;
+      margin-bottom:16px;
+    }
+
+    .hero-top{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:16px;
+      flex-wrap:wrap;
+      margin-bottom:14px;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:14px;
+    }
+
+    .logo{
+      width:54px;
+      height:54px;
+      border-radius:18px;
+      display:grid;
+      place-items:center;
+      font-weight:900;
+      color:#07131a;
+      background:linear-gradient(135deg, var(--primary), var(--primary-2));
+      box-shadow:0 16px 35px rgba(96,165,250,.18);
+    }
+
+    .brand h1{
+      margin:0;
+      font-size:20px;
+    }
+
+    .brand p{
+      margin:4px 0 0;
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    .stats{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .stat{
+      min-width:150px;
+      background:rgba(255,255,255,.03);
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:12px 14px;
+    }
+
+    .stat span{
+      display:block;
+      color:var(--muted);
+      font-size:12px;
+      margin-bottom:6px;
+    }
+
+    .stat strong{
+      font-size:15px;
+    }
+
+    .filters{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+
+    .field{
+      background:rgba(255,255,255,.03);
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:10px 12px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-height:46px;
+    }
+
+    .tag{
+      color:var(--muted);
+      font-size:12px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.03);
+      white-space:nowrap;
+    }
+
+    input, select, textarea{
+      border:none;
+      outline:none;
+      background:transparent;
+      color:var(--text);
+      font:inherit;
+    }
+
+    input{ min-width:220px; }
+    textarea{ resize:vertical; min-height:100px; width:100%; }
+
+    .btn{
+      border:none;
+      cursor:pointer;
+      border-radius:16px;
+      padding:11px 14px;
+      font-weight:800;
+      color:var(--text);
+      background:rgba(255,255,255,.06);
+      border:1px solid var(--line);
+      transition:.18s ease;
+    }
+
+    .btn:hover{ transform:translateY(-1px); }
+    .btn.primary{
+      color:#07131a;
+      background:linear-gradient(135deg, var(--primary), var(--primary-2));
+      border:none;
+    }
+    .btn.success{
+      color:#08150f;
+      background:linear-gradient(135deg, var(--success), #6ee7b7);
+      border:none;
+    }
+    .btn.danger{
+      color:#250a12;
+      background:linear-gradient(135deg, var(--danger), var(--warning));
+      border:none;
+    }
+    .btn.ghost{
+      background:rgba(255,255,255,.03);
+    }
+    .btn:disabled{
+      opacity:.55;
+      cursor:not-allowed;
+      transform:none;
+    }
+
+    .layout{
+      display:grid;
+      grid-template-columns: 1fr 360px;
+      gap:16px;
+      align-items:start;
+    }
+
+    @media (max-width: 1100px){
+      .layout{
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel{
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+
+    .panel-head{
+      padding:14px 16px;
+      border-bottom:1px solid var(--line);
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+
+    .chips{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+
+    .chip{
+      color:var(--muted);
+      font-size:12px;
+      padding:7px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.03);
+    }
+
+    .products-body{
+      padding:16px;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(3, 1fr);
+      gap:14px;
+    }
+
+    @media (max-width: 900px){
+      .grid{ grid-template-columns:repeat(2, 1fr); }
+    }
+
+    @media (max-width: 620px){
+      .grid{ grid-template-columns:1fr; }
+    }
+
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid var(--line);
+      border-radius:20px;
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      min-height:390px;
+      transition:.18s ease;
+      position:relative;
+    }
+
+    .card:hover{
+      transform:translateY(-2px);
+      border-color:rgba(96,165,250,.25);
+    }
+
+    .card.selected{
+      border-color:rgba(52,211,153,.45);
+      box-shadow:inset 0 0 0 1px rgba(52,211,153,.18);
+    }
+
+    .card-image{
+      height:190px;
+      position:relative;
+      background:rgba(255,255,255,.02);
+    }
+
+    .card-image img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+    }
+
+    .badge-row{
+      position:absolute;
+      left:10px;
+      right:10px;
+      top:10px;
+      display:flex;
+      justify-content:space-between;
+      gap:8px;
+    }
+
+    .badge{
+      font-size:12px;
+      padding:6px 10px;
+      border-radius:999px;
+      backdrop-filter:blur(8px);
+      background:rgba(0,0,0,.38);
+      border:1px solid rgba(255,255,255,.12);
+      white-space:nowrap;
+    }
+
+    .badge.selected{
+      background:rgba(52,211,153,.16);
+      border-color:rgba(52,211,153,.35);
+      font-weight:800;
+    }
+
+    .card-body{
+      padding:12px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      flex:1;
+    }
+
+    .title{
+      font-size:15px;
+      font-weight:900;
+      line-height:1.25;
+      display:-webkit-box;
+      -webkit-line-clamp:2;
+      -webkit-box-orient:vertical;
+      overflow:hidden;
+      min-height:38px;
+    }
+
+    .desc{
+      font-size:12.5px;
+      color:var(--muted);
+      line-height:1.45;
+      display:-webkit-box;
+      -webkit-line-clamp:2;
+      -webkit-box-orient:vertical;
+      overflow:hidden;
+      min-height:36px;
+    }
+
+    .meta{
+      margin-top:auto;
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:center;
+      padding-top:10px;
+      border-top:1px dashed rgba(255,255,255,.10);
+    }
+
+    .price{
+      font-size:17px;
+      font-weight:900;
+    }
+
+    .category{
+      font-size:12px;
+      color:var(--muted);
+      border:1px solid var(--line);
+      padding:6px 10px;
+      border-radius:999px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      max-width:140px;
+    }
+
+    .card-actions{
+      display:flex;
+      gap:10px;
+      padding:0 12px 12px;
+    }
+
+    .card-actions .btn{
+      flex:1;
+      padding:10px 12px;
+      font-size:13px;
+    }
+
+    .pagination{
+      padding:14px 16px;
+      border-top:1px solid var(--line);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .pagination-left,
+    .pagination-right{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .cart{
+      position:sticky;
+      top:20px;
+    }
+
+    .cart-body{
+      padding:14px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      max-height:520px;
+      overflow:auto;
+    }
+
+    .cart-empty{
+      color:var(--muted);
+      text-align:center;
+      padding:20px 10px;
+      border:1px dashed var(--line);
+      border-radius:18px;
+      background:rgba(255,255,255,.02);
+    }
+
+    .cart-item{
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:10px;
+      background:rgba(255,255,255,.03);
+      display:grid;
+      grid-template-columns:64px 1fr;
+      gap:10px;
+      align-items:center;
+    }
+
+    .cart-thumb{
+      width:64px;
+      height:64px;
+      border-radius:14px;
+      overflow:hidden;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.03);
+    }
+
+    .cart-thumb img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+    }
+
+    .cart-title{
+      font-size:13px;
+      font-weight:900;
+      line-height:1.25;
+      margin-bottom:8px;
+      display:-webkit-box;
+      -webkit-line-clamp:2;
+      -webkit-box-orient:vertical;
+      overflow:hidden;
+    }
+
+    .cart-topline,
+    .cart-bottomline{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:8px;
+      flex-wrap:wrap;
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    .qty-box{
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+
+    .qty-btn{
+      width:32px;
+      height:32px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.05);
+      color:var(--text);
+      cursor:pointer;
+      font-weight:900;
+    }
+
+    .qty-num{
+      min-width:24px;
+      text-align:center;
+      font-weight:900;
+      color:var(--text);
+    }
+
+    .remove-btn{
+      border:1px solid rgba(251,113,133,.35);
+      background:rgba(251,113,133,.10);
+      color:var(--text);
+      padding:7px 10px;
+      border-radius:12px;
+      cursor:pointer;
+      font-size:12px;
+      font-weight:800;
+    }
+
+    .cart-foot{
+      border-top:1px solid var(--line);
+      padding:14px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+
+    .cart-total{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+    }
+
+    .cart-total span{
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    .cart-total strong{
+      font-size:20px;
+    }
+
+    .cart-actions{
+      display:flex;
+      gap:10px;
+    }
+
+    .cart-actions .btn{
+      flex:1;
+    }
+
+    .history{
+      margin-top:16px;
+    }
+
+    .table-wrap{
+      width:100%;
+      overflow:auto;
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      min-width:1050px;
+    }
+
+    th, td{
+      text-align:left;
+      padding:14px 12px;
+      border-bottom:1px solid var(--line);
+      vertical-align:top;
+    }
+
+    th{
+      color:var(--muted);
+      font-size:12px;
+      font-weight:800;
+      text-transform:uppercase;
+      letter-spacing:.04em;
+      background:rgba(255,255,255,.02);
+    }
+
+    td{
+      font-size:13px;
+    }
+
+    .items-list{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+
+    .item-pill{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      width:fit-content;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.03);
+      color:var(--muted);
+      font-size:12px;
+    }
+
+    .history-empty{
+      padding:28px 16px;
+      color:var(--muted);
+      text-align:center;
+    }
+
+    .toast{
+      position:fixed;
+      right:18px;
+      bottom:18px;
+      max-width:320px;
+      background:rgba(18,26,43,.96);
+      border:1px solid var(--line);
+      border-radius:18px;
+      box-shadow:var(--shadow);
+      padding:12px 14px;
+      display:none;
+      z-index:1001;
+    }
+
+    .toast.show{ display:block; }
+
+    .toast b{
+      display:block;
+      font-size:13px;
+      margin-bottom:4px;
+    }
+
+    .toast p{
+      margin:0;
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.4;
+    }
+
+    .skeleton{
+      position:relative;
+      overflow:hidden;
+    }
+
+    .skeleton::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:linear-gradient(90deg, transparent, rgba(255,255,255,.08), transparent);
+      transform:translateX(-100%);
+      animation:shimmer 1.2s infinite;
+    }
+
+    @keyframes shimmer{
+      100%{ transform:translateX(100%); }
+    }
+
+    /* Checkout modal */
+    .modal-overlay{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,.62);
+      display:none;
+      z-index:999;
+    }
+
+    .modal-overlay.show{
+      display:block;
+    }
+
+    .modal{
+      position:fixed;
+      inset:0;
+      display:none;
+      padding:20px;
+      z-index:1000;
+      overflow:auto;
+    }
+
+    .modal.show{
+      display:block;
+    }
+
+    .modal-card{
+      max-width:560px;
+      margin:60px auto;
+      background:linear-gradient(180deg, rgba(18,26,43,.98), rgba(15,23,39,.98));
+      border:1px solid var(--line);
+      border-radius:24px;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+
+    .modal-head{
+      padding:16px 18px;
+      border-bottom:1px solid var(--line);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+
+    .modal-head h3{
+      margin:0;
+      font-size:17px;
+    }
+
+    .close-btn{
+      width:42px;
+      height:42px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.06);
+      color:var(--text);
+      cursor:pointer;
+      font-size:18px;
+      font-weight:900;
+    }
+
+    .modal-body{
+      padding:18px;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+    }
+
+    .form-group{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+
+    .form-label{
+      font-size:13px;
+      color:var(--muted);
+      font-weight:700;
+    }
+
+    .form-control{
+      width:100%;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.04);
+      color:var(--text);
+      border-radius:16px;
+      padding:13px 14px;
+      font:inherit;
+    }
+
+    .form-control::placeholder{
+      color:rgba(159,176,208,.68);
+    }
+
+    .checkout-summary{
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.03);
+      border-radius:18px;
+      padding:14px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+
+    .checkout-row{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    .checkout-row strong{
+      color:var(--text);
+      font-size:16px;
+    }
+
+    .modal-actions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:4px;
+    }
+
+    .modal-actions .btn{
+      flex:1;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <section class="hero">
+    <div class="hero-top">
+      <div class="brand">
+        <div class="logo">SJ</div>
+        <div>
+          <h1>Shop Dashboard</h1>
+          <p>Buy → checkout modal → հետո order-ը գնում է history table</p>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <span>Endpoint</span>
+          <strong id="endpointText">/products</strong>
+        </div>
+        <div class="stat">
+          <span>Total products</span>
+          <strong id="totalText">—</strong>
+        </div>
+        <div class="stat">
+          <span>Showing</span>
+          <strong id="showingText">—</strong>
+        </div>
+        <div class="stat">
+          <span>Orders count</span>
+          <strong id="ordersCountText">0</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="filters">
+      <div class="field">
+        <span class="tag">🔎 Search</span>
+        <input id="q" placeholder="օր. phone, laptop, perfume..." />
+      </div>
+
+      <div class="field">
+        <span class="tag">🧩 Category</span>
+        <select id="cat">
+          <option value="">All</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <span class="tag">↕ Sort</span>
+        <select id="sortBy">
+          <option value="">Default</option>
+          <option value="title">Title</option>
+          <option value="price">Price</option>
+        </select>
+
+        <select id="order" style="min-width:100px">
+          <option value="asc">ASC</option>
+          <option value="desc">DESC</option>
+        </select>
+      </div>
+
+      <button class="btn ghost" id="reset">Reset</button>
+      <button class="btn primary" id="reload">Reload</button>
+    </div>
+  </section>
+
+  <section class="layout">
+    <section class="panel">
+      <div class="panel-head">
+        <div class="chips">
+          <span class="chip" id="label">Loading…</span>
+          <span class="chip" id="pageText">page: –</span>
+          <span class="chip" id="skipText">skip: 0</span>
+        </div>
+        <span class="chip">Selected = cart-ում կա</span>
+      </div>
+
+      <div class="products-body">
+        <div class="grid" id="grid">
+<!--          <div class="card selected" data-pid="2">-->
+<!--            <div class="card-image">-->
+<!--              <img src="https://cdn.dummyjson.com/product-images/beauty/eyeshadow-palette-with-mirror/thumbnail.webp" alt="Eyeshadow Palette with Mirror" loading="lazy">-->
+<!--              <div class="badge-row">-->
+<!--                <span class="badge selected">Selected</span>-->
+<!--                <span class="badge">★ 2.9</span>-->
+<!--              </div>-->
+<!--            </div>-->
+
+<!--            <div class="card-body">-->
+<!--              <div class="title">Eyeshadow Palette with Mirror</div>-->
+<!--              <div class="desc">The Eyeshadow Palette with Mirror offers a versatile range of eyeshadow shades for creating stunning eye looks. With a built-in mirror, it's convenient for on-the-go makeup application.</div>-->
+
+<!--              <div class="meta">-->
+<!--                <div class="price">$19.99</div>-->
+<!--                <div class="category">beauty</div>-->
+<!--              </div>-->
+<!--            </div>-->
+
+<!--            <div class="card-actions">-->
+<!--              <button class="btn ghost" data-act="view">View</button>-->
+<!--              <button class="btn primary" data-act="add" disabled="">Selected</button>-->
+<!--            </div>-->
+<!--          </div>-->
+        </div>
+      </div>
+
+      <div class="pagination">
+        <div class="pagination-left">
+          <button class="btn" id="prev">← Prev</button>
+          <button class="btn" id="next">Next →</button>
+          <span class="chip" id="rangeText">—</span>
+        </div>
+
+
+      </div>
+    </section>
+
+<aside class="panel cart">
+  <div class="panel-head">
+    <div class="chips">
+      <span class="chip">🛒 Cart</span>
+      <span class="chip" id="cartItemsChip">Items: 1</span>
+      <span class="chip" id="cartQtyChip">Qty: 1</span>
+    </div>
+    <span class="chip">Always visible</span>
+  </div>
+
+  <div class="cart-body" id="cartList">
+<!--    <div class="cart-item" data-id="2">-->
+<!--      <div class="cart-thumb">-->
+<!--        <img src="https://cdn.dummyjson.com/product-images/beauty/eyeshadow-palette-with-mirror/thumbnail.webp" alt="Eyeshadow Palette with Mirror">-->
+<!--      </div>-->
+<!--      <div>-->
+<!--        <div class="cart-title">Eyeshadow Palette with Mirror</div>-->
+<!--        <div class="cart-topline">-->
+<!--          <span><b style="color:var(&#45;&#45;text)">$19.99</b> × 1</span>-->
+<!--          <span>$19.99</span>-->
+<!--        </div>-->
+<!--        <div class="cart-bottomline" style="margin-top:10px">-->
+<!--          <div class="qty-box">-->
+<!--            <button class="qty-btn" data-act="dec">−</button>-->
+<!--            <div class="qty-num">1</div>-->
+<!--            <button class="qty-btn" data-act="inc">+</button>-->
+<!--          </div>-->
+<!--          <button class="remove-btn" data-act="remove">Remove</button>-->
+<!--        </div>-->
+<!--      </div>-->
+<!--    </div>-->
+  </div>
+
+  <div class="cart-foot">
+    <div class="cart-total">
+      <span>Total</span>
+      <strong id="cartTotal"></strong>
+    </div>
+
+    <div class="cart-actions">
+      <button class="btn danger" id="clearCart">Clear</button>
+      <button class="btn success" id="buyBtn">Buy</button>
+    </div>
+  </div>
+</aside>
+
+
+  <section class="panel history">
+    <div class="panel-head">
+      <div class="chips">
+        <span class="chip">📦 Purchase History</span>
+        <span class="chip">Գնվածների table</span>
+      </div>
+      <button class="btn ghost" id="clearHistory">Clear history</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+        <tr>
+          <th>Order ID</th>
+          <th>Date</th>
+          <th>Customer</th>
+          <th>Phone</th>
+          <th>Address</th>
+          <th>Items Count</th>
+          <th>Products</th>
+          <th>Total</th>
+        </tr>
+        </thead>
+        <tbody id="historyBody">
+        <tr>
+          <td colspan="8" class="history-empty">Դեռ գնում չի կատարվել</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<!-- Checkout Modal -->
+<div class="modal-overlay" id="checkoutOverlay"></div>
+<div class="modal" id="checkoutModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>Checkout</h3>
+      <button class="close-btn" id="closeCheckout">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="checkout-summary">
+        <div class="checkout-row">
+          <span>Items</span>
+          <strong id="checkoutItems">0</strong>
+        </div>
+        <div class="checkout-row">
+          <span>Total</span>
+          <strong id="checkoutTotal">$0</strong>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="customerName">Անուն</label>
+        <input class="form-control" id="customerName" type="text" placeholder="Մուտքագրեք անունը">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="customerPhone">Հեռախոս</label>
+        <input class="form-control" id="customerPhone" type="text" placeholder="օր. 099 12 34 56">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="customerAddress">Հասցե</label>
+        <textarea class="form-control" id="customerAddress" placeholder="Մուտքագրեք հասցեն"></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn ghost" id="cancelCheckout">Cancel</button>
+        <button class="btn success" id="confirmCheckout">Confirm order</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <b id="toastTitle">—</b>
+  <p id="toastText">—</p>
+</div>
+<script src="script.js" type="module"></script>
+</body>
+</html>
